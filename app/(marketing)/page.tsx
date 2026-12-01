@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, MonitorPlay, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, ShieldCheck, Trophy, Users } from "lucide-react";
 import { STRANDS } from "../../lib/content";
 import { STRAND_ICONS } from "../../components/icons";
 import { Section, SectionTitle, LinkPill } from "../../components/Sections";
@@ -29,21 +29,49 @@ const dashboards = [
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border/70 bg-gradient-to-b from-leaf/15 via-transparent to-transparent">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.1fr_.9fr]">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary"><Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> Agri-tech + Ed-tech · Kenya · Grade 7–9</span>
-            <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">Agriculture you can <span className="text-accent">do</span>, not just read.</h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-muted"><Wordmark className="font-bold text-text" /> is a virtual practical-learning hub. Short demonstrations, real-life scenarios and practical uploads help learners build agricultural skills — while teachers and parents see the progress.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/login" className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-bg shadow-md transition hover:-translate-y-0.5 hover:bg-primary-light">Try the demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
-              <Link href="/features" className="inline-flex min-h-12 items-center rounded-full border border-border bg-surface px-6 py-3 font-bold transition hover:border-primary hover:text-primary">Explore features</Link>
+      <section className="border-b border-border/70 bg-bg">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:px-8 lg:py-16 xl:py-20">
+          <div className="max-w-[35rem]">
+            <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.07em] text-primary">
+              <Leaf className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
+              Agri-tech + Ed-tech · Kenya · Grade 7–9
+            </span>
+            <h1 className="mt-5 text-balance font-serif text-[2.65rem] font-bold leading-[1.02] tracking-[-0.035em] text-text sm:text-5xl lg:text-6xl xl:text-7xl">
+              Agriculture you can <span className="text-warning">do</span>, not just read.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
+              <Wordmark className="font-bold text-text" /> is a virtual practical-learning hub where students develop agricultural skills through short demonstrations, real-life scenarios, and practical activities — while teachers and parents follow their progress.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row sm:mt-7">
+              <Link href="/login" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-bg shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+                Try the demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link href="/features" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 font-semibold text-text transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+                Explore features
+              </Link>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-sm">
-            <Image src="/images/logo-full-light.png" alt="Learn2Earn logo: an open book, graduate and leaf with the tagline Learn. Create. Earn." width={624} height={588} priority className="h-auto w-full drop-shadow-xl dark:hidden" />
-            <Image src="/images/logo-full-dark.png" alt="" aria-hidden width={626} height={588} className="hidden h-auto w-full drop-shadow-xl dark:block" />
-          </div>
+
+          <figure className="mx-auto w-full max-w-[640px] lg:ml-auto">
+            <div className="overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-sm">
+              <Image
+                src="/images/mahiga-school-garden.jpg"
+                alt="Rows of vegetable seedlings growing in the school garden at Mahiga Girls School in Kenya"
+                width={640}
+                height={480}
+                sizes="(min-width: 1280px) 52vw, (min-width: 1024px) 50vw, 100vw"
+                priority
+                className="h-auto w-full"
+              />
+            </div>
+            <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs leading-5 text-muted">
+              <span>School garden · Mahiga Girls School, Kenya</span>
+              <span>
+                Photo: <a href="https://commons.wikimedia.org/wiki/File:School_garden_at_Mahiga_Girls_School_(3503743175).jpg" className="underline decoration-border underline-offset-2 hover:text-primary">SuSanA Secretariat via Wikimedia Commons</a>
+                {" · "}<a href="https://creativecommons.org/licenses/by/2.0/deed.en" className="underline decoration-border underline-offset-2 hover:text-primary">CC BY 2.0</a>
+              </span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
