@@ -29,9 +29,9 @@ const dashboards = [
 export default function Home() {
   return (
     <>
-      <section className="border-b border-border/70 bg-bg">
+      <section className="relative isolate overflow-hidden border-b border-border/70 bg-bg">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:px-8 lg:py-16 xl:py-20">
-          <div className="max-w-[35rem]">
+          <div className="relative z-10 max-w-[35rem]">
             <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.07em] text-primary">
               <Leaf className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
               Agri-tech + Ed-tech · Kenya · Grade 7–9
@@ -52,23 +52,24 @@ export default function Home() {
             </div>
           </div>
 
-          <figure className="mx-auto w-full max-w-[640px] lg:ml-auto">
-            <div className="overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-sm">
+          <figure className="relative mx-auto w-full max-w-[640px] lg:absolute lg:inset-y-0 lg:right-0 lg:z-0 lg:mx-0 lg:h-full lg:w-[52%] lg:max-w-none">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-md lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-none lg:border-0 lg:shadow-none">
               <Image
                 src="/images/mahiga-school-garden.jpg"
                 alt="Rows of vegetable seedlings growing in the school garden at Mahiga Girls School in Kenya"
-                width={640}
-                height={480}
-                sizes="(min-width: 1280px) 52vw, (min-width: 1024px) 50vw, 100vw"
+                fill
+                sizes="(min-width: 1024px) 52vw, 100vw"
                 priority
-                className="h-auto w-full"
+                className="object-cover object-center"
               />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg via-bg/60 to-transparent lg:block" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black/45 via-transparent to-bg/10 lg:block" />
             </div>
-            <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs leading-5 text-muted">
+            <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs leading-5 text-muted lg:absolute lg:bottom-5 lg:left-6 lg:right-6 lg:z-10 lg:mt-0 lg:text-white">
               <span>School garden · Mahiga Girls School, Kenya</span>
-              <span>
-                Photo: <a href="https://commons.wikimedia.org/wiki/File:School_garden_at_Mahiga_Girls_School_(3503743175).jpg" className="underline decoration-border underline-offset-2 hover:text-primary">SuSanA Secretariat via Wikimedia Commons</a>
-                {" · "}<a href="https://creativecommons.org/licenses/by/2.0/deed.en" className="underline decoration-border underline-offset-2 hover:text-primary">CC BY 2.0</a>
+              <span className="lg:rounded-sm lg:bg-black/25 lg:px-2 lg:py-1 lg:backdrop-blur-sm">
+                Photo: <a href="https://commons.wikimedia.org/wiki/File:School_garden_at_Mahiga_Girls_School_(3503743175).jpg" className="underline decoration-border underline-offset-2 hover:text-primary lg:decoration-white/60 lg:hover:text-white/80">SuSanA Secretariat via Wikimedia Commons</a>
+                {" · "}<a href="https://creativecommons.org/licenses/by/2.0/deed.en" className="underline decoration-border underline-offset-2 hover:text-primary lg:decoration-white/60 lg:hover:text-white/80">CC BY 2.0</a>
               </span>
             </figcaption>
           </figure>
