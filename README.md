@@ -40,12 +40,12 @@ Learner self-registration and invited learner registration collect a consent att
 
 ## Vercel deployment
 
-**Vercel is not linked yet.** The Vercel integration was denied project creation for the `learn2earn` project with HTTP 403, and no usable CLI or authenticated browser fallback is available in this session. A team owner needs to grant project-creation permission or create the project in the `Bereda Negesa Wako's projects` team and connect `Bereda-maker/Learn2Earn`. Then configure these environment variables for **Production, Preview and Development** in Vercel Project Settings → Environment Variables:
+The Vercel project `learnearn` is connected to `Bereda-maker/Learn2Earn` in the `Bereda Negesa Wako's projects` team. It uses the Next.js framework preset, repository root (`./`) and Vercel's standard build defaults. The app variables below are set for **Production and Preview**; add them to **Development** only if running `vercel dev`:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Set the Supabase Auth Site URL and allowed redirect URLs to the production hostname plus the required Preview/local URLs. Deploy with the standard Next.js framework settings (`npm run build`). Do not add a service-role key; the browser client talks to Supabase using the publishable key and authenticated RLS policies.
+Set the Supabase Auth Site URL and allowed redirect URLs to the production hostname plus the required Preview/local URLs. Pushes to `main` trigger deployments. Do not add a service-role key; the browser client talks to Supabase using the publishable key and authenticated RLS policies.
 
 ## What works
 
