@@ -1,7 +1,9 @@
 "use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { Logo, Wordmark, TAGLINE } from "./Logo";
 import { ThemeToggle } from "./Controls";
 import { useStore } from "../lib/store";
@@ -15,51 +17,264 @@ const links = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
 export const homeFor = (role: string) => ({ STUDENT: "/student", TEACHER: "/teacher", PARENT: "/parent", ADMIN: "/admin" }[role] ?? "/login");
-const cta = "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-bg shadow-md transition hover:-translate-y-0.5 hover:bg-primary-light";
+
+const desktopLink = (active: boolean) =>
+  `relative flex min-h-12 items-center whitespace-nowrap px-2.5 text-[13px] font-semibold transition-colors after:absolute after:bottom-1.5 after:left-2.5 after:right-2.5 after:h-0.5 after:origin-center after:rounded-full after:bg-primary after:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+    active ? "text-primary after:scale-x-100" : "text-muted after:scale-x-0 hover:text-primary hover:after:scale-x-100"
+  }`;
+
+const mobileLink = (active: boolean) =>
+  `flex min-h-12 items-center border-l-2 px-4 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+    active ? "border-primary bg-primary/5 text-primary" : "border-transparent text-text hover:border-primary/40 hover:bg-surface hover:text-primary"
+  }`;
+
+const primaryAction = "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-bg shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+const secondaryAction = "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text transition hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export function MarketingShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useStore();
   const router = useRouter();
   const path = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const wasOpenRef = useRef(false);
+
+  const isActive = (href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+
+  useEffect(() => {
+    if (!menuOpen) {
+      if (wasOpenRef.current) menuButtonRef.current?.focus();
+      wasOpenRef.current = false;
+      return;
+    }
+
+    wasOpenRef.current = true;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !drawerRef.current) return;
+
+      const focusable = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        drawerRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    const desktopLayout = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktopLayout.addEventListener("change", closeOnDesktop);
+    if (desktopLayout.matches) setMenuOpen(false);
+    return () => desktopLayout.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  const signOut = () => {
+    logout();
+    router.push("/");
+  };
+
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-3 py-2.5 sm:px-5 lg:flex-nowrap lg:px-6">
-          <div className="flex min-h-12 items-center"><Logo /></div>
-          <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto rounded-full border border-border/70 bg-surface/70 p-1 lg:flex">
-            {links.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-primary/10 hover:text-primary ${path === href ? "bg-primary/10 text-primary" : "text-muted"}`}>{label}</Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            {user ? (
-              <>
-                <Link href={homeFor(user.role)} className={cta}><LayoutDashboard size={16} aria-hidden /> My dashboard</Link>
-                <button type="button" onClick={() => { logout(); router.push("/"); }} aria-label="Log out" className="grid min-h-11 min-w-11 place-items-center rounded-xl text-muted hover:bg-error/10 hover:text-error"><LogOut size={18} /></button>
-              </>
-            ) : (
-              <>
-                <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold hover:bg-surface sm:block">Log in</Link>
-                <Link href="/login?mode=signup" className={cta}>Start free</Link>
-              </>
-            )}
+      <header
+        inert={menuOpen}
+        className="sticky top-0 z-30 border-b border-border/80 bg-bg/95 backdrop-blur-md"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex h-[68px] items-center justify-between gap-3 px-4 sm:px-6 lg:hidden">
+            <Logo />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ThemeToggle variant="header" />
+              <button
+                ref={menuButtonRef}
+                type="button"
+                aria-label="Open navigation menu"
+                aria-haspopup="dialog"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-navigation-drawer"
+                onClick={() => setMenuOpen(true)}
+                className="grid h-10 w-10 place-items-center rounded-full border border-border/80 text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Menu size={19} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="hidden h-[76px] items-center justify-between gap-4 px-5 lg:flex xl:px-8">
+            <Logo />
+            <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center">
+              {links.map(({ href, label }) => {
+                const active = isActive(href);
+                return (
+                  <Link key={href} href={href} aria-current={active ? "page" : undefined} className={desktopLink(active)}>
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ThemeToggle variant="header" />
+              {user ? (
+                <>
+                  <Link href={homeFor(user.role)} className={primaryAction}>
+                    <LayoutDashboard size={16} aria-hidden="true" />
+                    My dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    aria-label="Log out"
+                    className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <LogOut size={18} aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-semibold text-text transition-colors hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    Log in
+                  </Link>
+                  <Link href="/login?mode=signup" className={primaryAction}>
+                    Start free
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
-        <nav aria-label="Mobile" className="flex gap-1 overflow-x-auto border-t border-border/70 bg-surface/50 px-2 py-2 text-sm lg:hidden sm:px-5">
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`shrink-0 rounded-full px-3.5 py-2 font-semibold hover:bg-primary/10 hover:text-primary ${path === href ? "bg-primary/10 text-primary" : "text-muted"}`}>{label}</Link>
-          ))}
-        </nav>
       </header>
-      <div>{children}</div>
-      <footer className="mt-20 border-t border-border bg-surface/45 py-8 text-sm text-muted">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-          <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-text" /> · {TAGLINE} · Account data is stored with Supabase.</p>
-          <p className="flex gap-4"><Link href="/privacy">Privacy</Link><Link href="/contact">Contact</Link></p>
-        </div>
-      </footer>
+
+      <div
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        className={`fixed inset-0 z-50 overflow-hidden bg-[rgba(8,24,12,0.36)] backdrop-blur-[2px] transition-opacity duration-200 motion-reduce:transition-none lg:hidden ${menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={() => { if (menuOpen) setMenuOpen(false); }}
+      >
+          <aside
+            ref={drawerRef}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Learn2Earn navigation"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+            className={`absolute inset-y-0 right-0 flex w-[min(88vw,24rem)] flex-col overflow-y-auto border-l border-border bg-bg shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${menuOpen ? "translate-x-0" : "translate-x-full"}`}
+          >
+            <div className="flex min-h-[76px] items-center justify-between border-b border-border px-5">
+              <Logo />
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="grid h-10 w-10 place-items-center rounded-full border border-border text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-5 pb-2 pt-7">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Explore Learn2Earn</p>
+            </div>
+            <nav aria-label="Mobile navigation" className="px-5">
+              {links.map(({ href, label }) => {
+                const active = isActive(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={mobileLink(active)}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="mt-7 grid gap-3 px-5">
+              {user ? (
+                <>
+                  <Link href={homeFor(user.role)} onClick={() => setMenuOpen(false)} className={primaryAction}>
+                    <LayoutDashboard size={16} aria-hidden="true" />
+                    My dashboard
+                  </Link>
+                  <button type="button" onClick={signOut} className={secondaryAction}>
+                    <LogOut size={16} aria-hidden="true" className="mr-2" />
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setMenuOpen(false)} className={secondaryAction}>
+                    Log in
+                  </Link>
+                  <Link href="/login?mode=signup" onClick={() => setMenuOpen(false)} className={primaryAction}>
+                    Start free
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
+            </div>
+
+            <div className="mt-auto border-t border-border px-5 py-6">
+              <p className="text-sm font-semibold text-primary"><Wordmark /> <span className="text-muted">· {TAGLINE}</span></p>
+              <p className="mt-1 text-xs text-muted">Practical agricultural learning, built around doing.</p>
+            </div>
+          </aside>
+      </div>
+
+      <div inert={menuOpen}>
+        {children}
+        <footer className="mt-20 border-t border-border bg-surface/45 py-8 text-sm text-muted">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
+            <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-text" /> · {TAGLINE} · Account data is stored with Supabase.</p>
+            <p className="flex gap-4"><Link href="/privacy">Privacy</Link><Link href="/contact">Contact</Link></p>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
