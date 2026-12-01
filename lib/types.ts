@@ -84,8 +84,10 @@ export type Upload = {
   note: string;
   fileName: string;
   fileType: "image" | "video";
-  /** Small JPEG data URL for images (demo storage only). */
+  /** Temporary signed URL from the private Supabase Storage bucket. */
   preview?: string;
+  /** Private object path; durable file bytes are stored outside the database. */
+  storagePath?: string;
   status: "PENDING" | "APPROVED" | "REVISE";
   level?: Level;
   teacherComment?: string;

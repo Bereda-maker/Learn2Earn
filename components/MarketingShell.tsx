@@ -56,7 +56,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
       <div>{children}</div>
       <footer className="mt-20 border-t border-border bg-surface/45 py-8 text-sm text-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-          <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-text" /> · {TAGLINE} · Demo release: data is stored in your browser only.</p>
+          <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-text" /> · {TAGLINE} · Account data is stored with Supabase.</p>
           <p className="flex gap-4"><Link href="/privacy">Privacy</Link><Link href="/contact">Contact</Link></p>
         </div>
       </footer>

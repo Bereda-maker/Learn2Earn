@@ -1,75 +1,96 @@
 # Learn2Earn — Virtual Agricultural Practical Learning Hub
 
-**Learn. Create. Earn.** A practical-learning platform for Kenyan **Grade 7–9** agriculture learners, with
-connected **student, teacher, parent and admin** dashboards.
+**Learn. Create. Earn.** A practical-learning platform for Kenyan Grade 7–9 agriculture learners, with learner, teacher, parent and administrator dashboards.
 
-Built from the Learn2Earn project proposal and Business Model Canvas (2026), re-targeting the structure and design
-language of the `Bereda-maker/dibo` / Deborah (Grade 12 Ethiopian exam-prep) project to Kenyan agriculture.
+This repository is now wired to Supabase Auth, Postgres, row-level security and private Storage. Real accounts and their learning records are stored remotely; the fictional demo accounts are not loaded into the live app. The project is an early MVP, **not yet ready for real children's data or paid enrolment**; see [Important launch limitations](#important-launch-limitations).
 
-> **Status: working MVP prototype / demo.** All data lives in the browser (`localStorage`). There is no server,
-> real sign-in, payment or video hosting yet — see [What is real vs. demo](#what-is-real-vs-demo).
-
-## Run it
+## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
+# Fill in the two browser-safe values from the dedicated Supabase project.
 npm run dev        # http://localhost:3000
-npm test           # logic tests (scoring, points, badges, reviews)
-npm run build      # production build
+npm run typecheck
+npm test
+npm run build
 ```
 
-Open `/login`, pick a sample account (learner, teacher, parent, admin) — no password. "Reset demo data" restores samples.
-Deploys to Vercel as a standard Next.js app (no env vars needed).
+The app requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. They are safe to expose in the browser only because every database table and Storage object is protected by Supabase RLS. **Never put a Supabase service-role key in a `NEXT_PUBLIC_*` variable or browser code.** `.env.local` is ignored by Git.
 
-## What it does
+## Supabase project and schema
 
-| Role | Highlights |
+Learn2Earn uses a **separate** Supabase project named `learn2earn` (ref `dvvdrbcidoygyvklyhqi`); it does not use the unrelated `bereda-portofolio` project. The three ordered SQL files in `supabase/migrations/` define Auth profiles, teacher/parent relationships, hashed one-time invitations, per-account learning state, public-safe lesson/site data, administrator-only audit/subscription state, contact messages, RLS, a private `practicals` bucket, and RPC/index hardening. `20261201020000_seed_curriculum.sql` seeds the existing starter lessons and default plan/rule settings.
+
+When setting up a new environment, apply the migrations in timestamp order to the **dedicated Learn2Earn project only**, then configure the project Auth URL/redirect allowlist for local and deployed app URLs. Review Supabase [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) and [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) before changing policies. Do not re-run a migration manually after it has been applied; use a new migration for schema changes.
+
+### First administrator
+
+There are no seeded or default administrator credentials. Create the founder's account using Supabase Dashboard → Authentication → Users (or sign up through the app after configuration), verify the email, and then promote that account in the Supabase SQL Editor by changing only the intended profile:
+
+```sql
+update public.profiles
+set role = 'ADMIN', updated_at = now()
+where email = 'founder@example.org';
+```
+
+Confirm the email identifies the intended account before running this statement. Then sign in again. Afterward, administrators can issue invitations for teacher, parent, learner or additional administrator roles. An invitation is bound to the recipient email, expires after seven days, and can be accepted once. The admin page creates a copyable link; sending that link to the invitee is manual (there is no outbound invitation email service yet).
+
+Learner self-registration and invited learner registration collect a consent attestation and guardian contact email. This is **not independent verification** of a guardian's identity or consent.
+
+## Vercel deployment
+
+**Vercel is not linked yet.** The Vercel integration was denied project creation for the `learn2earn` project with HTTP 403, and no usable CLI or authenticated browser fallback is available in this session. A team owner needs to grant project-creation permission or create the project in the `Bereda Negesa Wako's projects` team and connect `Bereda-maker/Learn2Earn`. Then configure these environment variables for **Production, Preview and Development** in Vercel Project Settings → Environment Variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Set the Supabase Auth Site URL and allowed redirect URLs to the production hostname plus the required Preview/local URLs. Deploy with the standard Next.js framework settings (`npm run build`). Do not add a service-role key; the browser client talks to Supabase using the publishable key and authenticated RLS policies.
+
+## What works
+
+| Role | Features |
 |---|---|
-| **Learner** | 10 starter lessons across 5 focus areas · materials, steps, safety · MCQ + scenario/open assessments with instant feedback · end-of-area summative tests · photo/video practical upload · CBC competency levels (EE/ME/AE/BE) · points & badges · class activities |
-| **Teacher** | Class overview, participation, learners needing support, per-learner detail + feedback, practical & scenario review queue (confirm/override level), assign practical activities, teaching notes |
-| **Parent** | Child progress by focus area, active days, badges, teacher messages, "support at home" ideas |
-| **Admin** | Users & schools (add, suspend, link parent→child), lesson CRUD + publish, question bank (MCQ/scenario/open with rubric), point rules, subscriptions/plans, announcements, support inbox, permissions matrix, audit log |
+| **Learner** | Published starter lessons; assessments; progress, points and badges; practical submissions to private Storage. |
+| **Teacher** | Assigned learner overview; assessment and practical review; activities and feedback. |
+| **Parent** | Linked learner progress and teacher messages. |
+| **Admin** | User/profile management, hashed invitations, learner/teacher/parent linking, lesson CRUD, rewards/plans, announcements, support inbox, permissions and application audit view. |
 
-Focus areas (from the proposal): Soil management · Crop production · Livestock production · Climate-smart agriculture · Agricultural entrepreneurship.
+Focus areas: soil management, crop production, livestock production, climate-smart agriculture, and agricultural entrepreneurship. Scoring and progress transitions remain in the existing tested TypeScript domain logic; account state is stored per user in Supabase and protected by RLS.
 
-### Design decisions worth knowing
-- **Points reward understanding, not watching.** Opening a lesson = 0 points. First completion earns points; retakes earn only an *improvement* bonus (+10 score); repeating a score earns nothing.
-- **Scenario answers** are scored against a transparent keyword rubric for *instant, provisional* feedback; teachers confirm or override. This is not AI marking and can be gamed by keyword-stuffing — teacher review is the safeguard.
-- **No public leaderboards** (children's privacy).
-- Free plan sees only lessons flagged `free`; the demo can activate the Student plan with one click.
+## Important launch limitations
+
+- **Child consent and compliance:** a checkbox and guardian email are collected, but the app does not independently verify parental authority/consent. Complete legal/privacy review and a suitable guardian approval process before onboarding actual minors. The privacy page is an early notice, not legal advice.
+- **Server-trusted assessment logic:** assessment scoring/points are currently computed by the browser and saved in account state. Do not treat scores or points as tamper-proof; move grading/reward decisions to server-validated functions before using them for consequential decisions or rewards.
+- **Data rights/retention:** self-service export/deletion, a tested retention policy and a documented backup/restore process are not implemented. Define and test these before real learner enrolment.
+- **Uploads:** the bucket is private and access-scoped, but there is no automated scanning, moderation or reporting workflow. Do not upload identifiable child images/video.
+- **Operations:** the public contact form does not yet have CAPTCHA/rate limiting, and invitations are not emailed automatically. Add abuse controls and dependable transactional email before broad public promotion.
+- **Payments:** no checkout or M-Pesa integration exists. Displayed plan prices are illustrative placeholders, not an active offer.
+- **Curriculum:** lessons follow the proposal's five focus areas but have not been mapped to official KICD strands/sub-strands or reviewed by curriculum specialists. Confirm agricultural facts and competency thresholds before classroom use.
+- English only; Kiswahili UI, low-data/offline mode, and teacher gradebook export are not implemented.
 
 ## Project layout
 
 ```
-app/(marketing)/   public site: home, features, how-it-works, pricing, FAQ, about, contact, privacy, login
-app/student|teacher|parent|admin/   role dashboards (guarded by components/AppShell)
-components/        ui kit, shells, logo, assessment runner
-lib/content.ts     curriculum: strands + lessons + questions + rubrics
-lib/scoring.ts     levels, rubric scoring, points rules
-lib/engine.ts      pure state transitions (submit, review, badges)
-lib/derive.ts      progress, streaks, support flags, recommendations
-lib/badges.ts      badge criteria
-lib/seed.ts        fictional demo data
-tests/             node:test suite (11 tests)
-public/images      logo assets cropped from the supplied brand image
+app/(marketing)/              public site, contact, privacy, auth screens
+app/student|teacher|parent|admin/ role dashboards
+components/                    UI kit, shells, layouts
+lib/content.ts                 starter curriculum
+lib/scoring.ts, engine.ts      assessment and state transition logic
+lib/backend-state.ts           account/site/admin state mappings
+lib/store.tsx                  Supabase auth, hydration and persistence
+lib/supabase.ts                browser-safe Supabase client
+lib/invitations.ts             email-bound, hash-only invite creation
+supabase/migrations/           schema/RLS/storage and content seed migrations
+tests/                          node:test suite for scoring and domain logic
 ```
 
-## What is real vs. demo
-Real: UI for all four roles, scoring/points/badge logic (unit-tested), role-guarded routes in the browser.
-Demo / not built:
-- **No backend or database.** The original dibo repo had a Bun/Hono + Postgres API; it was **not** ported. Next step is to replace `lib/store.tsx` with an API client (the pure functions in `lib/engine.ts`/`scoring.ts` can move server-side unchanged).
-- **No authentication.** Anyone can pick any account. Role checks are client-side only.
-- **No video.** Lessons have a `videoUrl` slot (mp4 or YouTube embed); no demonstration videos are produced yet.
-- Image uploads are shrunk and stored in the browser; video uploads store the filename only.
-- **No payments** (e.g. M-Pesa). Plan prices are **illustrative placeholders** — the proposal gives none.
-- English only (no Kiswahili UI yet).
+## Checks
 
-## Items needing human review before real use
-1. **Curriculum alignment.** Lessons follow the proposal's five focus areas but have **not** been mapped to official KICD strands/sub-strands or reviewed by a teacher. Agricultural facts (spacings, temperatures, timings) are general guidance and should be checked against local extension advice.
-2. **Competency thresholds** (80/60/40) are a simple starting mapping to EE/ME/AE/BE, not an official KNEC rule.
-3. **Child data protection** (Kenya Data Protection Act, 2019), parental consent, and upload moderation need legal/technical work — see `/admin/security` checklist and `/privacy`.
-4. **Naming:** the proposal PDF says "Learn2Learn"; the canvas and logo say "Learn2Earn". This project uses **Learn2Earn**.
-5. Founder phone number on `/contact` is taken from the proposal — remove if you don't want it public.
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-## Roadmap
-Backend + auth (parent-consented accounts) → video production & hosting → low-data/offline mode → Kiswahili UI → M-Pesa payments → teacher gradebook export → KICD alignment mapping.
+All 11 existing domain-logic tests cover scoring, points, badges, reviews and derived progress. They do not replace staging tests of Auth email confirmation, each RLS role, invitation expiry/use, Storage access or backup restoration.

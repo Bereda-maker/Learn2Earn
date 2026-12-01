@@ -13,12 +13,14 @@ const PERMS: [string, boolean, boolean, boolean, boolean][] = [
   ["View audit log", false, false, false, true],
 ];
 const CHECKS = [
-  "Server-side authentication and password hashing (not yet built — demo uses sample accounts)",
-  "Role-based access enforced on the server, not just in the interface",
-  "Parent or guardian consent recorded before a child's account is created",
-  "Uploaded photos and videos scanned and moderated",
-  "Data protection impact assessment under Kenya's Data Protection Act, 2019",
-  "Encrypted storage and backups; data deletion on request",
+  "Implemented: Supabase Auth handles email/password identity and verification; no demo account bypass remains.",
+  "Implemented: Supabase row-level policies scope profiles, learning state, invitations, support, and private uploads by role and relationship.",
+  "Collected but not independently verified: learner signup records a parent/guardian consent attestation and contact email. Obtain qualified legal/privacy review and an effective guardian-verification process before enrolling real minors.",
+  "Not implemented: uploaded photos and videos are private and access-scoped, but they are not scanned, safety-reviewed, or automatically moderated.",
+  "Not implemented: complete a data protection impact assessment and review Kenya's Data Protection Act, 2019 requirements before production use with children.",
+  "Not implemented: document and test data export, retention, backup restoration, and deletion-on-request procedures before enrolling learners.",
+  "Not implemented: public contact form has no CAPTCHA or rate limiter; monitor abuse and add appropriate protection before broad public promotion.",
+  "Audit activity is an application-level admin log, not a tamper-proof or compliance-grade audit trail.",
 ];
 
 export default function Security() {

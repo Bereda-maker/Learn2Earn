@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft, Camera, ClipboardCheck, Lock, MonitorPlay, ShieldAlert, Wrench } from "lucide-react";
-import { Badge, Button, Card, EmptyState, LevelBadge, PageHeader, useToast } from "../../../../components/ui";
+import { Badge, Button, Card, EmptyState, LevelBadge, PageHeader } from "../../../../components/ui";
 import { useStore } from "../../../../lib/store";
 import { logView } from "../../../../lib/engine";
 import { bestAttemptsByLesson, effectiveLevel } from "../../../../lib/derive";
@@ -24,7 +24,6 @@ function Video({ url }: { url?: string }) {
 export default function LessonPage() {
   const { id } = useParams<{ id: string }>();
   const { state, user, update } = useStore();
-  const toast = useToast();
   const lesson = state.lessons.find((l) => l.id === id);
   const uid_ = user?.id;
   const locked = !!user && !!lesson && user.plan === "FREE" && !lesson.free;
@@ -43,8 +42,8 @@ export default function LessonPage() {
       {locked ? (
         <Card className="text-center">
           <Lock className="mx-auto h-8 w-8 text-warning" aria-hidden /><h2 className="mt-2 text-lg font-bold">This lesson is on the Student plan</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted">Free learners can open the free lessons. In this demo you can switch plans instantly — real payments (such as M-Pesa) are not connected yet.</p>
-          <Button className="mt-4" onClick={() => { update((s) => ({ ...s, users: s.users.map((u) => (u.id === user.id ? { ...u, plan: "STUDENT" } : u)) })); toast("Student plan activated (demo)."); }}>Activate Student plan (demo)</Button>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted">Free learners can open the free lessons. A school administrator must assign paid-plan access; online checkout is not available yet.</p>
+          <Button href="/contact" className="mt-4">Ask about lesson access</Button>
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1.3fr_.7fr]">

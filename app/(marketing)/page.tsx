@@ -120,10 +120,10 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-9 text-bg shadow-lg sm:px-10 sm:py-12">
           <div aria-hidden className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[32px] border-white/10" />
           <div className="relative max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-sm font-semibold opacity-80"><BarChart3 className="h-4 w-4" aria-hidden /> Explore every role in the demo</span>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold opacity-80"><BarChart3 className="h-4 w-4" aria-hidden /> Accounts are managed securely</span>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">See the learner, teacher, parent and admin views.</h2>
-            <p className="mt-3 leading-7 opacity-80">Pick a sample account — no password needed. Everything stays in your browser.</p>
-            <Link href="/login" className="group mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 py-3 font-bold text-[#2a1800] shadow-sm transition hover:-translate-y-0.5">Open the demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
+            <p className="mt-3 leading-7 opacity-80">Learners can create an account with parent or guardian consent. Teacher, parent and administrator access is invitation-only.</p>
+            <Link href="/login?mode=signup" className="group mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 py-3 font-bold text-[#2a1800] shadow-sm transition hover:-translate-y-0.5">Create a learner account <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
           </div>
         </div>
       </Section>
