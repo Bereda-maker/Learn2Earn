@@ -1,0 +1,13 @@
+{
+  "name": "Learn2Earn — Virtual Agricultural Practical Learning Hub",
+  "short_name": "Learn2Earn",
+  "description": "Learn. Create. Earn. Practical agriculture for Grade 7–9 learners.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#084114",
+  "theme_color": "#084114",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
