@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, ShieldCheck, Trophy, Users } from "lucide-react";
 import { STRANDS } from "../../lib/content";
 import { STRAND_ICONS } from "../../components/icons";
-import { Section, SectionTitle, LinkPill } from "../../components/Sections";
+import { HeroFieldTransition, Section, SectionTitle, LinkPill, SectionTransition } from "../../components/Sections";
 import { Wordmark } from "../../components/Logo";
 
 const gaps = [
@@ -62,6 +62,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <HeroFieldTransition />
       </section>
 
       <Section>
@@ -75,8 +76,9 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      <SectionTransition from="base" to="tint" style="terraces" />
 
-      <Section tint>
+      <Section tint seamless>
         <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="What learners practise" title="Five focus areas" body="Essential agricultural skills, from the soil to the market." /><LinkPill href="/student/lessons">See the lessons</LinkPill></div>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {STRANDS.map((s) => { const Icon = STRAND_ICONS[s.id]; return (
@@ -86,6 +88,7 @@ export default function Home() {
             </article>); })}
         </div>
       </Section>
+      <SectionTransition from="tint" to="base" style="rolling" />
 
       <Section>
         <SectionTitle eyebrow="A learning loop that builds skill" title="Watch. Try. Answer. Create. Improve. Earn." />
@@ -98,8 +101,9 @@ export default function Home() {
           ))}
         </ol>
       </Section>
+      <SectionTransition from="base" to="tint" style="contours" />
 
-      <Section tint>
+      <Section tint seamless>
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div>
             <SectionTitle eyebrow="Understanding, not just watching" title="Learners show what they know." body="After a lesson, learners answer practical scenarios. Points are earned by completing assessments and improving — never just for pressing play." />
@@ -120,6 +124,7 @@ export default function Home() {
           </div>
         </div>
       </Section>
+      <SectionTransition from="tint" to="base" style="terraces" />
 
       <Section>
         <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="One connected platform" title="Four dashboards, one learning story." /><LinkPill href="/features">All features</LinkPill></div>
@@ -132,6 +137,7 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      <SectionTransition from="base" to="base" style="rolling" />
 
       <Section>
         <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-9 text-bg shadow-lg sm:px-10 sm:py-12">
