@@ -64,6 +64,9 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 .page-enter { animation: l2e-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
 
+.skeleton-placeholder { background-color: color-mix(in srgb, var(--muted) 30%, var(--surface)); }
+.skeleton-placeholder-subtle { background-color: color-mix(in srgb, var(--muted) 18%, var(--surface)); }
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--background); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }

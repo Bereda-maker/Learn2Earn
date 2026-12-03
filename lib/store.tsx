@@ -275,12 +275,39 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }), [state, ready, syncError, update, act, login, logout, resetDemo, audit]);
 
   if (!ready) return (
-    <div className="grid min-h-dvh place-items-center bg-bg px-6" role="status">
+    <div className="min-h-dvh bg-bg" role="status">
       <span className="sr-only">Connecting securely to Learn2Earn…</span>
-      <div aria-hidden="true" className="w-full max-w-xs">
-        <div className="h-2.5 overflow-hidden rounded-full bg-primary/10">
-          <div className="h-full w-2/5 animate-pulse rounded-full bg-primary/40 motion-reduce:animate-none" />
-        </div>
+      <div aria-hidden="true" className="min-h-dvh animate-pulse motion-reduce:animate-none">
+        <header className="border-b border-border bg-surface">
+          <div className="mx-auto flex h-14 max-w-[1536px] items-center gap-3 px-4 sm:h-16 sm:gap-5 sm:px-8">
+            <div className="skeleton-placeholder-subtle h-7 w-16 shrink-0 rounded-full sm:w-32" />
+            <div className="mx-auto flex h-9 min-w-0 w-full max-w-[760px] items-center overflow-hidden rounded-full border border-border bg-surface sm:h-10">
+              <div className="h-full flex-1" />
+              <div className="h-full w-12 shrink-0 border-l border-border sm:w-16" />
+            </div>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <div className="skeleton-placeholder-subtle h-8 w-8 rounded-full sm:h-10 sm:w-10" />
+              <div className="skeleton-placeholder-subtle h-8 w-8 rounded-full sm:h-10 sm:w-10" />
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1536px] px-4 pb-12 pt-9 sm:px-8 sm:pt-14">
+          <div className="mb-6 h-px w-full bg-border" />
+          <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 sm:gap-y-16 xl:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index}>
+                <div className="skeleton-placeholder aspect-[16/9] w-full rounded-xl" />
+                <div className="mt-3 flex min-w-0 gap-4">
+                  <div className="skeleton-placeholder-subtle mt-0.5 h-12 w-12 shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-3 pt-0.5">
+                    <div className="skeleton-placeholder-subtle h-6 w-full rounded-sm" />
+                    <div className="skeleton-placeholder-subtle h-6 w-3/5 rounded-sm" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </main>
       </div>
     </div>
   );
