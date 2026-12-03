@@ -7,9 +7,9 @@ import { HeroFieldTransition, Section, SectionTitle, LinkPill, SectionTransition
 import { Wordmark } from "../../components/Logo";
 
 const gaps = [
-  [GraduationCap, "Learners", "Kenyan CBC learners in Grade 7–9 must show practical agricultural competencies, but many have few chances to see, try and practise real skills."],
-  [Users, "Teachers", "Teachers find it hard to give continuous practical learning and to monitor each learner's practical progress."],
-  [Heart, "Parents", "Parents rarely see what their child is learning in agriculture or how their skills are developing."],
+  ["/images/gap-learners.webp", "Learners", "Kenyan CBC learners in Grade 7–9 must show practical agricultural competencies, but many have few chances to see, try and practise real skills."],
+  ["/images/gap-teachers.webp", "Teachers", "Teachers find it hard to give continuous practical learning and to monitor each learner's practical progress."],
+  ["/images/gap-parents.webp", "Parents", "Parents rarely see what their child is learning in agriculture or how their skills are developing."],
 ] as const;
 const loop = [
   ["Watch", "A short demonstration shows the materials, steps and care practices."],
@@ -68,10 +68,14 @@ export default function Home() {
       <Section>
         <SectionTitle eyebrow="The gap" title="Theory is taught. Practice is hard to reach." body="Agriculture matters to Kenya's economy, yet learners need far more than textbook knowledge to develop real competencies." />
         <div className="mt-7 grid gap-4 md:grid-cols-3">
-          {gaps.map(([Icon, title, body]) => (
-            <article key={title} className="rounded-3xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-card sm:p-6">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon size={21} aria-hidden /></span>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{body}</p>
+          {gaps.map(([image, title, body]) => (
+            <article key={title} className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-card">
+              <div className="relative aspect-[16/10] overflow-hidden bg-leaf/10">
+                <Image src={image} alt={`${title} learning agriculture in Kenya`} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 hover:scale-105" />
+              </div>
+              <div className="p-5 sm:p-6">
+                <h3 className="text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{body}</p>
+              </div>
             </article>
           ))}
         </div>
