@@ -29,50 +29,38 @@ const dashboards = [
 export default function Home() {
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-border/70 bg-bg">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:px-8 lg:py-16 xl:py-20">
-          <div className="relative z-10 max-w-[35rem]">
-            <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.07em] text-primary">
-              <Leaf className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
+      <section className="relative isolate min-h-[640px] overflow-hidden border-b border-border/40 bg-[#0a1d10] text-white sm:min-h-[660px] lg:min-h-[700px]">
+        <Image
+          src="/images/hero-kenyan-students.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          priority
+          className="object-cover object-[63%_center] lg:object-center"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/20" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-black/35 to-black/55 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
+        <div className="relative z-10 mx-auto flex min-h-[640px] w-full max-w-7xl items-center px-4 py-16 sm:min-h-[660px] sm:px-6 sm:py-20 lg:min-h-[700px] lg:px-8 lg:py-24">
+          <div className="max-w-[38rem]">
+            <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-white/30 bg-black/30 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.07em] text-white shadow-sm backdrop-blur-sm">
+              <Leaf className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
               Agri-tech + Ed-tech · Kenya · Grade 7–9
             </span>
-            <h1 className="mt-5 text-balance font-serif text-[2.65rem] font-bold leading-[1.02] tracking-[-0.035em] text-text sm:text-5xl lg:text-6xl xl:text-7xl">
-              Agriculture you can <span className="text-warning">do</span>, not just read.
+            <h1 className="mt-5 text-balance font-serif text-[2.65rem] font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl xl:text-7xl">
+              Agriculture you can <span className="text-accent">do</span>, not just read.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              <Wordmark className="font-bold text-text" /> is a virtual practical-learning hub where students develop agricultural skills through short demonstrations, real-life scenarios, and practical activities — while teachers and parents follow their progress.
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
+              <Wordmark className="font-bold text-white" /> is a virtual practical-learning hub where students develop agricultural skills through short demonstrations, real-life scenarios, and practical activities — while teachers and parents follow their progress.
             </p>
             <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row sm:mt-7">
-              <Link href="/login" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-bg shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+              <Link href="/login" className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-[#2a1800] shadow-md transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black">
                 Try the demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
-              <Link href="/features" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 font-semibold text-text transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
+              <Link href="/features" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/60 bg-white/10 px-5 py-3 font-semibold text-white backdrop-blur-sm transition hover:border-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black">
                 Explore features
               </Link>
             </div>
           </div>
-
-          <figure className="relative mx-auto w-full max-w-[640px] lg:absolute lg:inset-y-0 lg:right-0 lg:z-0 lg:mx-0 lg:h-full lg:w-[52%] lg:max-w-none">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-md lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-none lg:border-0 lg:shadow-none">
-              <Image
-                src="/images/mahiga-school-garden.jpg"
-                alt="Rows of vegetable seedlings growing in the school garden at Mahiga Girls School in Kenya"
-                fill
-                sizes="(min-width: 1024px) 52vw, 100vw"
-                priority
-                className="object-cover object-center"
-              />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg via-bg/60 to-transparent lg:block" />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black/45 via-transparent to-bg/10 lg:block" />
-            </div>
-            <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs leading-5 text-muted lg:absolute lg:bottom-5 lg:left-6 lg:right-6 lg:z-10 lg:mt-0 lg:text-white">
-              <span>School garden · Mahiga Girls School, Kenya</span>
-              <span className="lg:rounded-sm lg:bg-black/25 lg:px-2 lg:py-1 lg:backdrop-blur-sm">
-                Photo: <a href="https://commons.wikimedia.org/wiki/File:School_garden_at_Mahiga_Girls_School_(3503743175).jpg" className="underline decoration-border underline-offset-2 hover:text-primary lg:decoration-white/60 lg:hover:text-white/80">SuSanA Secretariat via Wikimedia Commons</a>
-                {" · "}<a href="https://creativecommons.org/licenses/by/2.0/deed.en" className="underline decoration-border underline-offset-2 hover:text-primary lg:decoration-white/60 lg:hover:text-white/80">CC BY 2.0</a>
-              </span>
-            </figcaption>
-          </figure>
         </div>
       </section>
 
