@@ -274,7 +274,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     backendConfigured: supabaseConfigured, syncError, update, act, login, logout, resetDemo, audit,
   }), [state, ready, syncError, update, act, login, logout, resetDemo, audit]);
 
-  if (!ready) return <div className="grid min-h-dvh place-items-center text-sm text-muted" role="status">Connecting securely to Learn2Earn…</div>;
+  if (!ready) return (
+    <div className="grid min-h-dvh place-items-center bg-bg px-6" role="status">
+      <span className="sr-only">Connecting securely to Learn2Earn…</span>
+      <div aria-hidden="true" className="w-full max-w-xs">
+        <div className="h-2.5 overflow-hidden rounded-full bg-primary/10">
+          <div className="h-full w-2/5 animate-pulse rounded-full bg-primary/40 motion-reduce:animate-none" />
+        </div>
+      </div>
+    </div>
+  );
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 
