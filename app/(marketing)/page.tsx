@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, RefreshCw, ShieldCheck, Trophy, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, ClipboardCheck, Leaf, MonitorPlay, RefreshCw, Trophy } from "lucide-react";
 import { STRANDS } from "../../lib/content";
 import type { Strand } from "../../lib/types";
 import { STRAND_ICONS } from "../../components/icons";
@@ -26,12 +26,6 @@ const loop = [
   [Camera, "Create", "A photo or video upload shows the practical work."],
   [RefreshCw, "Improve", "Instant feedback and teacher comments guide the next try."],
   [Trophy, "Earn", "Points and badges reward understanding and progress."],
-] as const;
-const dashboards = [
-  [GraduationCap, "Learner", "Lessons, demonstrations, assessments, instant feedback, competency levels, points and badges."],
-  [ClipboardCheck, "Teacher", "Class participation, performance, learners needing support, practical reviews and feedback."],
-  [Heart, "Parent", "Progress, achievements, teacher updates and ideas to support learning at home."],
-  [ShieldCheck, "Admin", "Accounts, content, assessments, rewards, subscriptions, announcements and security."],
 ] as const;
 
 export default function Home() {
@@ -216,19 +210,6 @@ export default function Home() {
         </div>
       </Section>
       <SectionTransition from="tint" to="base" style="terraces" />
-
-      <Section>
-        <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="One connected platform" title="Four dashboards, one learning story." /><LinkPill href="/features">All features</LinkPill></div>
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {dashboards.map(([Icon, title, body]) => (
-            <article key={title} className="rounded-3xl border border-border bg-surface p-5 shadow-sm">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon size={21} aria-hidden /></span>
-              <h3 className="mt-4 font-bold">{title} dashboard</h3><p className="mt-2 text-sm leading-6 text-muted">{body}</p>
-            </article>
-          ))}
-        </div>
-      </Section>
-      <SectionTransition from="base" to="base" style="rolling" />
 
       <Section>
         <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-9 text-bg shadow-lg sm:px-10 sm:py-12">

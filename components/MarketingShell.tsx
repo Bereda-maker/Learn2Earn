@@ -268,10 +268,63 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
       <div inert={menuOpen}>
         {children}
-        <footer className="mt-20 border-t border-border bg-surface/45 py-8 text-sm text-muted">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-            <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-text" /> · {TAGLINE} · Account data is stored with Supabase.</p>
-            <p className="flex gap-4"><Link href="/privacy">Privacy</Link><Link href="/contact">Contact</Link></p>
+        <footer className="mt-20 overflow-hidden border-t border-primary/30 bg-[#073a1c] py-12 text-white sm:py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-[1.15fr_1.65fr_0.8fr_1fr]">
+              <div>
+                <Link href="/" aria-label="Learn2Earn home" className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <Wordmark className="font-extrabold text-white" />
+                </Link>
+                <p className="mt-3 max-w-xs text-sm font-semibold text-white/80">{TAGLINE}</p>
+                <p className="mt-2 max-w-xs text-sm leading-6 text-white/65">Practical agricultural learning that helps learners build confidence by doing.</p>
+              </div>
+
+              <div>
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-accent">Learning features</h2>
+                <ul className="mt-4 grid gap-x-5 gap-y-3 text-sm text-white/75 sm:grid-cols-2">
+                  {[
+                    "Practical video lessons",
+                    "Scenario-based assessments",
+                    "Hands-on photo and video projects",
+                    "Instant feedback and retries",
+                    "Competency progress tracking",
+                    "Points, badges and rewards",
+                    "Teacher review and feedback",
+                    "Parent progress updates",
+                  ].map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />{feature}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <nav aria-label="Footer navigation">
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-accent">Explore</h2>
+                <ul className="mt-4 space-y-3 text-sm text-white/75">
+                  {([
+                    ["/features", "Features"],
+                    ["/how-it-works", "How it works"],
+                    ["/pricing", "Pricing"],
+                    ["/about", "About us"],
+                    ["/faq", "FAQs"],
+                    ["/contact", "Contact"],
+                  ] as const).map(([href, label]) => <li key={href}><Link href={href} className="transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">{label}</Link></li>)}
+                </ul>
+              </nav>
+
+              <div>
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-accent">Get started</h2>
+                <p className="mt-4 text-sm leading-6 text-white/75">Turn agricultural knowledge into practical skills, one step at a time.</p>
+                <Link href="/login?mode=signup" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-[#241600] shadow-sm transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#073a1c]">
+                  Start learning <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <p className="mt-3 text-sm text-white/65">Already a member? <Link href="/login" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-accent">Log in</Link></p>
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+              <p>© {new Date().getFullYear()} <Wordmark className="font-bold text-white/80" /> · {TAGLINE}</p>
+              <p className="flex gap-5"><Link href="/privacy" className="hover:text-accent">Privacy</Link><Link href="/contact" className="hover:text-accent">Contact</Link></p>
+            </div>
           </div>
         </footer>
       </div>
