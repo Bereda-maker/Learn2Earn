@@ -119,9 +119,9 @@ export function AppShell({ role, children }: { role: Role; children: React.React
           </div>
         </header>
 
-        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-8 pt-5 sm:px-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
+        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
 
-        <div className="mt-auto border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_16px_rgba(0,0,0,0.08)] md:hidden">
           <div className="nav-scroll overflow-x-auto overscroll-x-contain">
             <nav aria-label="Learn2Earn and dashboard navigation" className="flex min-w-full w-max items-stretch justify-start">
               <Link href="/" aria-current={path === "/" ? "page" : undefined} title="Learn2Earn public homepage"
