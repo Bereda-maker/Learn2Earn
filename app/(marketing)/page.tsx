@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, ShieldCheck, Trophy, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, RefreshCw, ShieldCheck, Trophy, Users } from "lucide-react";
 import { STRANDS } from "../../lib/content";
 import type { Strand } from "../../lib/types";
 import { STRAND_ICONS } from "../../components/icons";
@@ -20,12 +20,12 @@ const focusImages: Record<Strand, string> = {
   ENTERPRISE: "/images/focus-business.webp",
 };
 const loop = [
-  ["Watch", "A short demonstration shows the materials, steps and care practices."],
-  ["Try", "Learners practise the skill at school or at home."],
-  ["Answer", "Scenario questions test real problem-solving, not memory."],
-  ["Create", "A photo or video upload shows the practical work."],
-  ["Improve", "Instant feedback and teacher comments guide the next try."],
-  ["Earn", "Points and badges reward understanding and progress."],
+  [MonitorPlay, "Watch", "A short demonstration shows the materials, steps and care practices."],
+  [Leaf, "Try", "Learners practise the skill at school or at home."],
+  [ClipboardCheck, "Answer", "Scenario questions test real problem-solving, not memory."],
+  [Camera, "Create", "A photo or video upload shows the practical work."],
+  [RefreshCw, "Improve", "Instant feedback and teacher comments guide the next try."],
+  [Trophy, "Earn", "Points and badges reward understanding and progress."],
 ] as const;
 const dashboards = [
   [GraduationCap, "Learner", "Lessons, demonstrations, assessments, instant feedback, competency levels, points and badges."],
@@ -161,12 +161,33 @@ export default function Home() {
       <SectionTransition from="tint" to="base" style="rolling" />
 
       <Section>
-        <SectionTitle eyebrow="A learning loop that builds skill" title="Watch. Try. Answer. Create. Improve. Earn." />
-        <ol className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          {loop.map(([title, body], i) => (
-            <li key={title} className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-accent">Step 0{i + 1}</span>
-              <p className="mt-2 font-bold">{title}</p><p className="mt-1 text-sm leading-5 text-muted">{body}</p>
+        <div className="mx-auto max-w-3xl text-center">
+          <SectionTitle eyebrow="A learning loop that builds skill" title="Watch. Try. Answer. Create. Improve. Earn." body="Every lesson moves through a complete cycle—from seeing a skill to earning recognition for real progress." />
+        </div>
+        <div className="relative mx-auto mt-8 aspect-square w-full max-w-[680px]" aria-hidden="true">
+          <div className="absolute inset-[9%] rounded-full border-2 border-dashed border-primary/25" />
+          <div className="absolute inset-[16%] rounded-full border border-leaf/20 bg-[radial-gradient(circle_at_center,rgba(62,158,28,0.08),transparent_68%)]" />
+          <div className="absolute left-1/2 top-[2%] flex h-[clamp(76px,16vw,112px)] w-[clamp(76px,16vw,112px)] -translate-x-1/2 flex-col items-center justify-center rounded-full border-4 border-bg bg-gradient-to-br from-[#f8bd32] to-[#e99108] text-[#2a1800] shadow-[0_12px_30px_rgba(159,101,0,0.22)] ring-1 ring-accent/30">
+            <MonitorPlay className="h-5 w-5 sm:h-6 sm:w-6" /><span className="mt-1 text-[10px] font-extrabold uppercase tracking-wide sm:text-xs">01 · Watch</span>
+          </div>
+          {loop.slice(1).map(([Icon, title], index) => {
+            const spots = ["left-[82%] top-[25%]", "left-[82%] top-[75%]", "left-1/2 top-[98%]", "left-[18%] top-[75%]", "left-[18%] top-[25%]"];
+            const tone = ["from-[#4b9b2a] to-[#176c35]", "from-[#2d79b9] to-[#15548d]", "from-[#b86e00] to-[#8c4f00]", "from-[#8655b7] to-[#5c3486]", "from-[#14958a] to-[#087065]"][index];
+            return (
+              <div key={title} className={`absolute ${spots[index]} flex h-[clamp(76px,16vw,112px)] w-[clamp(76px,16vw,112px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-4 border-bg bg-gradient-to-br ${tone} text-white shadow-[0_12px_30px_rgba(5,50,25,0.18)] ring-1 ring-white/70`}>
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" /><span className="mt-1 text-[10px] font-extrabold uppercase tracking-wide sm:text-xs">0{index + 2} · {title}</span>
+              </div>
+            );
+          })}
+          <div className="absolute left-1/2 top-1/2 grid h-[clamp(116px,26vw,184px)] w-[clamp(116px,26vw,184px)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-gradient-to-br from-[#0b4b25] via-[#073a1c] to-[#052a15] text-center text-white shadow-xl ring-8 ring-primary/[0.06]">
+            <div><Leaf className="mx-auto h-7 w-7 text-accent" /><p className="mt-2 text-xs font-extrabold uppercase tracking-[0.12em] sm:text-sm">Learn</p><p className="text-xs font-semibold text-white/65 sm:text-sm">practice · grow</p></div>
+          </div>
+        </div>
+        <ol className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {loop.map(([Icon, title, body], i) => (
+            <li key={title} className="group flex gap-4 rounded-2xl border border-border bg-surface p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-card sm:p-5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"><Icon size={20} aria-hidden="true" /></span>
+              <div><span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-accent">Step 0{i + 1}</span><p className="mt-0.5 font-bold">{title}</p><p className="mt-1 text-sm leading-5 text-muted">{body}</p></div>
             </li>
           ))}
         </ol>
