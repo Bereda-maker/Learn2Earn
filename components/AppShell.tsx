@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight, BookOpen, Camera, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, FileQuestion, Gift,
   Home as HomeIcon, LayoutDashboard, LogOut, Megaphone, MessageSquare, ShieldCheck, TrendingUp, Trophy, Users,
@@ -16,35 +16,35 @@ import { pendingAttemptReviews } from "../lib/engine";
 import { teacherLearners } from "../lib/derive";
 import type { Role } from "../lib/types";
 
-type Item = { href: string; label: string; icon: LucideIcon };
+type Item = { href: string; label: string; mobileLabel?: string; icon: LucideIcon };
 const NAV: Record<Role, Item[]> = {
   STUDENT: [
-    { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/student/lessons", label: "Lessons", icon: BookOpen },
-    { href: "/student/practicals", label: "My practicals", icon: Camera },
-    { href: "/student/progress", label: "Progress", icon: TrendingUp },
-    { href: "/student/rewards", label: "Rewards", icon: Trophy },
+    { href: "/student", label: "Dashboard", mobileLabel: "Overview", icon: LayoutDashboard },
+    { href: "/student/lessons", label: "Lessons", mobileLabel: "Learn", icon: BookOpen },
+    { href: "/student/practicals", label: "My practicals", mobileLabel: "Practice", icon: Camera },
+    { href: "/student/progress", label: "Progress", mobileLabel: "Progress", icon: TrendingUp },
+    { href: "/student/rewards", label: "Rewards", mobileLabel: "Rewards", icon: Trophy },
   ],
   TEACHER: [
-    { href: "/teacher", label: "Overview", icon: LayoutDashboard },
-    { href: "/teacher/learners", label: "Learners", icon: Users },
-    { href: "/teacher/reviews", label: "Reviews", icon: ClipboardCheck },
-    { href: "/teacher/activities", label: "Activities", icon: CalendarDays },
-    { href: "/teacher/materials", label: "Materials", icon: BookOpen },
+    { href: "/teacher", label: "Overview", mobileLabel: "Overview", icon: LayoutDashboard },
+    { href: "/teacher/learners", label: "Learners", mobileLabel: "Learners", icon: Users },
+    { href: "/teacher/reviews", label: "Reviews", mobileLabel: "Reviews", icon: ClipboardCheck },
+    { href: "/teacher/activities", label: "Activities", mobileLabel: "Activities", icon: CalendarDays },
+    { href: "/teacher/materials", label: "Materials", mobileLabel: "Materials", icon: BookOpen },
   ],
   PARENT: [
-    { href: "/parent", label: "Overview", icon: LayoutDashboard },
-    { href: "/parent/messages", label: "Messages", icon: MessageSquare },
+    { href: "/parent", label: "Overview", mobileLabel: "Overview", icon: LayoutDashboard },
+    { href: "/parent/messages", label: "Messages", mobileLabel: "Messages", icon: MessageSquare },
   ],
   ADMIN: [
-    { href: "/admin", label: "Overview", icon: LayoutDashboard },
-    { href: "/admin/users", label: "Users & schools", icon: Users },
-    { href: "/admin/content", label: "Learning content", icon: BookOpen },
-    { href: "/admin/assessments", label: "Assessments", icon: FileQuestion },
-    { href: "/admin/rewards", label: "Points & badges", icon: Gift },
-    { href: "/admin/subscriptions", label: "Subscriptions", icon: Wallet },
-    { href: "/admin/communications", label: "Announcements & support", icon: Megaphone },
-    { href: "/admin/security", label: "Security & access", icon: ShieldCheck },
+    { href: "/admin", label: "Overview", mobileLabel: "Overview", icon: LayoutDashboard },
+    { href: "/admin/users", label: "Users & schools", mobileLabel: "Users", icon: Users },
+    { href: "/admin/content", label: "Learning content", mobileLabel: "Content", icon: BookOpen },
+    { href: "/admin/assessments", label: "Assessments", mobileLabel: "Assess", icon: FileQuestion },
+    { href: "/admin/rewards", label: "Points & badges", mobileLabel: "Rewards", icon: Gift },
+    { href: "/admin/subscriptions", label: "Subscriptions", mobileLabel: "Plans", icon: Wallet },
+    { href: "/admin/communications", label: "Announcements & support", mobileLabel: "Updates", icon: Megaphone },
+    { href: "/admin/security", label: "Security & access", mobileLabel: "Security", icon: ShieldCheck },
   ],
 };
 const ROLE_LABEL: Record<Role, string> = { STUDENT: "Learner", TEACHER: "Teacher", PARENT: "Parent", ADMIN: "Administrator" };
@@ -53,14 +53,24 @@ export function AppShell({ role, children }: { role: Role; children: React.React
   const { state, ready, user, logout } = useStore();
   const path = usePathname();
   const router = useRouter();
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const allowed = ready && user?.role === role;
+
+  useEffect(() => {
+    const container = mobileNavRef.current;
+    const active = container?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!container || !active) return;
+    const offset = active.getBoundingClientRect().left - container.getBoundingClientRect().left;
+    container.scrollLeft += offset - (container.clientWidth - active.clientWidth) / 2;
+  }, [path, role]);
 
   useEffect(() => { if (ready && (!user || user.role !== role)) router.replace("/login"); }, [ready, user, role, router]);
 
   if (!allowed || !user) return <div className="space-y-4 p-6" aria-busy="true"><Skeleton className="h-10 w-48" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>;
 
   const items = NAV[role];
+  const mobileScrollable = items.length > 5;
   const pending = role === "TEACHER" ? state.uploads.filter((u) => u.status === "PENDING" && state.users.find((x) => x.id === u.userId)?.teacherId === user.id).length
     + pendingAttemptReviews(state, new Set(teacherLearners(state, user.id).map((l) => l.id))).length : 0;
   const isActive = (href: string) => (href === items[0]!.href ? path === href : path === href || path.startsWith(href + "/"));
@@ -122,23 +132,24 @@ export function AppShell({ role, children }: { role: Role; children: React.React
         <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
 
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_16px_rgba(0,0,0,0.08)] md:hidden">
-          <div className="nav-scroll overflow-x-auto overscroll-x-contain">
-            <nav aria-label="Learn2Earn and dashboard navigation" className="flex min-w-full w-max items-stretch justify-start">
-              <Link href="/" aria-current={path === "/" ? "page" : undefined} title="Learn2Earn public homepage"
-                className={cx("relative flex min-h-16 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 px-2 text-[10px] font-medium", path === "/" ? "text-primary" : "text-muted")}>
-                {path === "/" && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent" aria-hidden />}
-                <HomeIcon size={19} aria-hidden /><span className="whitespace-nowrap">Home</span>
+          <div ref={mobileNavRef} className="nav-scroll relative overflow-x-auto overscroll-x-contain">
+            <nav aria-label="Learn2Earn and dashboard navigation" className={cx("flex min-h-[72px] items-stretch py-1", mobileScrollable ? "w-max min-w-full gap-1 px-2" : "w-full gap-0 px-1")}>
+              <Link href="/" aria-current={path === "/" ? "page" : undefined} aria-label="Home: public homepage" title="Learn2Earn public homepage"
+                className={cx("relative flex min-h-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-center text-[10px] font-bold leading-3 transition-colors", mobileScrollable ? "min-w-[68px] px-1.5" : "min-w-0 flex-1 px-0.5", path === "/" ? "bg-primary text-bg shadow-sm" : "text-muted hover:bg-bg")}>
+                {path === "/" && <span className="absolute inset-x-3 top-1 h-0.5 rounded-full bg-accent" aria-hidden />}
+                <HomeIcon size={20} aria-hidden /><span className="min-h-6 px-0.5">Home</span>
               </Link>
-              {items.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} title={label}
-                  className={cx("relative flex min-h-16 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 px-2 text-[10px] font-medium", isActive(href) ? "text-primary" : "text-muted")}>
-                  {isActive(href) && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent" aria-hidden />}
-                  <Icon size={19} aria-hidden />
-                  <span className="max-w-[110px] truncate whitespace-nowrap">{label}</span>
-                  {href === "/teacher/reviews" && pending > 0 && <span className="absolute right-2 top-2 min-w-4 rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>}
+              {items.map(({ href, label, mobileLabel, icon: Icon }) => (
+                <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} aria-label={label} title={label}
+                  className={cx("relative flex min-h-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-center text-[10px] font-bold leading-3 transition-colors", mobileScrollable ? "min-w-[68px] px-1.5" : "min-w-0 flex-1 px-0.5", isActive(href) ? "bg-primary text-bg shadow-sm" : "text-muted hover:bg-bg")}>
+                  {isActive(href) && <span className="absolute inset-x-3 top-1 h-0.5 rounded-full bg-accent" aria-hidden />}
+                  <Icon size={20} aria-hidden />
+                  <span className="min-h-6 max-w-full break-words px-0.5">{mobileLabel ?? label}</span>
+                  {href === "/teacher/reviews" && pending > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>}
                 </Link>
               ))}
             </nav>
+            {mobileScrollable && <span className="pointer-events-none absolute inset-y-0 right-0 flex w-7 items-center justify-center bg-gradient-to-l from-surface via-surface/90 to-transparent text-muted" aria-hidden><ChevronRight size={15} /></span>}
           </div>
         </div>
       </div>

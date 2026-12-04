@@ -1,46 +1,77 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ClipboardCheck, Users, Wallet } from "lucide-react";
-import { Card, PageHeader, Stat, Progress } from "../../components/ui";
+import { ArrowRight, BookOpen, ClipboardCheck, MessageSquare, Users, Wallet } from "lucide-react";
+import { Card, Stat } from "../../components/ui";
+import { DashboardHero } from "../../components/DashboardHero";
+import { ComparisonBars, TrendChart } from "../../components/DashboardAnalytics";
 import { useStore } from "../../lib/store";
 import { activeInLast } from "../../lib/derive";
 import { STRANDS } from "../../lib/content";
+import { weeklyAssessmentTrend } from "../../lib/analytics";
+
+const DAY_MS = 86_400_000;
+const actionLink = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-[#2a1800] shadow-sm transition hover:brightness-95";
 
 export default function AdminOverview() {
-  const { state } = useStore();
-  const students = state.users.filter((u) => u.role === "STUDENT");
-  const active = students.filter((s) => activeInLast(state, s.id, 7) > 0).length;
-  const schools = new Set(state.users.map((u) => u.school).filter(Boolean)).size;
-  const week = Date.now() - 7 * 86_400_000;
-  const recent = state.attempts.filter((a) => new Date(a.at).getTime() > week);
-  const max = Math.max(1, ...STRANDS.map((s) => state.attempts.filter((a) => a.strand === s.id).length));
+  const { state, user } = useStore();
+  const students = state.users.filter((person) => person.role === "STUDENT");
+  const active = students.filter((student) => activeInLast(state, student.id, 7) > 0).length;
+  const schools = new Set(state.users.map((person) => person.school).filter(Boolean)).size;
+  const now = Date.now();
+  const currentStart = now - 7 * DAY_MS;
+  const previousStart = now - 14 * DAY_MS;
+  const inPeriod = (at: string, start: number, end: number) => {
+    const time = new Date(at).getTime();
+    return Number.isFinite(time) && time >= start && time < end;
+  };
+  const currentAttempts = state.attempts.filter((attempt) => inPeriod(attempt.at, currentStart, now + 1));
+  const previousAttempts = state.attempts.filter((attempt) => inPeriod(attempt.at, previousStart, currentStart));
+  const areas = STRANDS.map((strand) => ({
+    label: strand.name,
+    current: currentAttempts.filter((attempt) => attempt.strand === strand.id || (!attempt.strand && state.lessons.find((lesson) => lesson.id === attempt.lessonId)?.strand === strand.id)).length,
+    previous: previousAttempts.filter((attempt) => attempt.strand === strand.id || (!attempt.strand && state.lessons.find((lesson) => lesson.id === attempt.lessonId)?.strand === strand.id)).length,
+  }));
+  const weekly = weeklyAssessmentTrend(state.attempts).map(({ label, count }) => ({ label, value: count }));
+  const drafts = state.lessons.filter((lesson) => lesson.status === "DRAFT").length;
+  const pendingUploads = state.uploads.filter((upload) => upload.status === "PENDING").length;
+  const openMessages = state.support.filter((message) => !message.resolved).length;
+  const trials = state.subscriptions.filter((subscription) => subscription.status === "TRIAL").length;
+  const firstName = user?.name.trim().split(/\s+/)[0] || "administrator";
+
   return (
     <>
-      <PageHeader title="Platform overview" sub="Accounts, content and learner engagement at a glance." />
-      <Card className="mb-5 border-primary/20 bg-[linear-gradient(115deg,color-mix(in_srgb,var(--primary)_8%,var(--surface)),var(--surface)_72%)]">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-secondary">Operations desk</p><h2 className="mt-1 font-editorial text-xl font-semibold">Keep the learning platform moving</h2><p className="mt-1 text-sm text-muted">Manage access, curriculum, communications, and platform settings from one workspace.</p></div><Link href="/admin/users" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-primary-light sm:self-center">Manage users<ArrowRight size={16} aria-hidden /></Link></div>
-      </Card>
+      <DashboardHero
+        eyebrow="Platform operations"
+        title={`Welcome back, ${firstName}`}
+        description={`${students.length} learners across ${schools} schools · ${active} learners active this week · ${currentAttempts.length} assessments in the past seven days.`}
+        meta={<>
+          <span className="rounded-full border border-bg/20 bg-bg/10 px-3 py-1 text-xs font-medium">{state.users.filter((person) => person.role === "TEACHER").length} teachers</span>
+          <span className="rounded-full border border-bg/20 bg-bg/10 px-3 py-1 text-xs font-medium">{state.lessons.filter((lesson) => lesson.status === "PUBLISHED").length} published lessons</span>
+        </>}
+        action={<Link href="/admin/users" className={actionLink}>Manage platform<ArrowRight size={16} aria-hidden /></Link>}
+      />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Users" value={state.users.length} hint={`${students.length} learners · ${schools} schools`} icon={<Users size={18} />} />
-        <Stat label="Active learners (7d)" value={`${active}/${students.length}`} />
-        <Stat label="Published lessons" value={state.lessons.filter((l) => l.status === "PUBLISHED").length} hint={`${state.lessons.filter((l) => l.status === "DRAFT").length} drafts`} icon={<BookOpen size={18} />} />
-        <Stat label="Assessments (7d)" value={recent.length} icon={<ClipboardCheck size={18} />} />
+        <Stat label="Platform users" value={state.users.length} hint={`${students.length} learners · ${schools} schools`} icon={<Users size={18} />} />
+        <Stat label="Learners active · 7d" value={`${active}/${students.length}`} hint="At least one recorded activity" />
+        <Stat label="Published lessons" value={state.lessons.filter((lesson) => lesson.status === "PUBLISHED").length} hint={`${drafts} drafts need attention`} icon={<BookOpen size={18} />} />
+        <Stat label="Assessments · 7d" value={currentAttempts.length} hint={`${previousAttempts.length} in the previous 7 days`} icon={<ClipboardCheck size={18} />} />
       </div>
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Card>
-          <h2 className="mb-4 font-bold">Assessment activity by focus area</h2>
-          <div className="space-y-3">{STRANDS.map((s) => { const n = state.attempts.filter((a) => a.strand === s.id).length; return <div key={s.id}><div className="mb-1 flex justify-between text-sm"><span>{s.name}</span><span className="tabular-nums text-muted">{n}</span></div><Progress value={(n / max) * 100} label={s.name} tone="accent" /></div>; })}</div>
-        </Card>
-        <Card>
-          <h2 className="mb-3 font-bold">Needs attention</h2>
-          <ul className="space-y-2 text-sm">
-            <li className="flex justify-between"><span>Open support messages</span><Link href="/admin/communications" className="font-bold text-primary">{state.support.filter((s) => !s.resolved).length}</Link></li>
-            <li className="flex justify-between"><span>Practicals awaiting teacher review</span><span className="font-bold">{state.uploads.filter((u) => u.status === "PENDING").length}</span></li>
-            <li className="flex justify-between"><span>Draft lessons</span><Link href="/admin/content" className="font-bold text-primary">{state.lessons.filter((l) => l.status === "DRAFT").length}</Link></li>
-            <li className="flex justify-between"><span>Trial subscriptions</span><Link href="/admin/subscriptions" className="flex items-center gap-1 font-bold text-primary"><Wallet size={14} aria-hidden />{state.subscriptions.filter((s) => s.status === "TRIAL").length}</Link></li>
-          </ul>
-        </Card>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+        <ComparisonBars title="Assessment activity by focus area" description="Completed assessment attempts · compare the past seven days with the previous seven." currentLabel="Past 7 days" previousLabel="Previous 7 days" rows={areas} />
+        <TrendChart title="Weekly platform activity" description="Completed assessment attempts in rolling seven-day periods" metricLabel="Assessments completed" valueSuffix="" comparisonLabel="previous week" points={weekly} />
       </div>
+
+      <Card className="mt-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-bold">Needs attention</h2><p className="mt-1 text-xs text-muted">Open operational queues, linked to the right workspace.</p></div><span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-bold text-warning">{openMessages + pendingUploads + drafts + trials} items</span></div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href="/admin/communications" className="rounded-xl border border-border p-3 transition hover:border-primary/40 hover:bg-bg/50"><p className="flex items-center justify-between gap-2 text-xs text-muted"><span className="inline-flex items-center gap-1.5"><MessageSquare size={14} aria-hidden />Support messages</span><ArrowRight size={14} aria-hidden /></p><p className="mt-2 text-2xl font-bold tabular-nums">{openMessages}</p><p className="text-[11px] text-muted">unresolved</p></Link>
+          <Link href="/admin/users" className="rounded-xl border border-border p-3 transition hover:border-primary/40 hover:bg-bg/50"><p className="flex items-center justify-between gap-2 text-xs text-muted"><span>Practical reviews</span><ArrowRight size={14} aria-hidden /></p><p className="mt-2 text-2xl font-bold tabular-nums">{pendingUploads}</p><p className="text-[11px] text-muted">awaiting teacher review</p></Link>
+          <Link href="/admin/content" className="rounded-xl border border-border p-3 transition hover:border-primary/40 hover:bg-bg/50"><p className="flex items-center justify-between gap-2 text-xs text-muted"><span>Draft lessons</span><ArrowRight size={14} aria-hidden /></p><p className="mt-2 text-2xl font-bold tabular-nums">{drafts}</p><p className="text-[11px] text-muted">not yet published</p></Link>
+          <Link href="/admin/subscriptions" className="rounded-xl border border-border p-3 transition hover:border-primary/40 hover:bg-bg/50"><p className="flex items-center justify-between gap-2 text-xs text-muted"><span className="inline-flex items-center gap-1.5"><Wallet size={14} aria-hidden />Trial plans</span><ArrowRight size={14} aria-hidden /></p><p className="mt-2 text-2xl font-bold tabular-nums">{trials}</p><p className="text-[11px] text-muted">active trials</p></Link>
+        </div>
+      </Card>
     </>
   );
 }
