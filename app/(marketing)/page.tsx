@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Camera, ClipboardCheck, GraduationCap, Heart, Leaf, MonitorPlay, ShieldCheck, Trophy, Users } from "lucide-react";
 import { STRANDS } from "../../lib/content";
+import type { Strand } from "../../lib/types";
 import { STRAND_ICONS } from "../../components/icons";
 import { HeroFieldTransition, Section, SectionTitle, LinkPill, SectionTransition } from "../../components/Sections";
 import { Wordmark } from "../../components/Logo";
@@ -11,6 +12,13 @@ const gaps = [
   ["/images/gap-teachers.webp", "Teachers", "Teachers find it hard to give continuous practical learning and to monitor each learner's practical progress."],
   ["/images/gap-parents.webp", "Parents", "Parents rarely see what their child is learning in agriculture or how their skills are developing."],
 ] as const;
+const focusImages: Record<Strand, string> = {
+  SOIL: "/images/focus-soil.webp",
+  CROP: "/images/focus-crops.webp",
+  LIVESTOCK: "/images/focus-livestock.webp",
+  CLIMATE: "/images/focus-climate.webp",
+  ENTERPRISE: "/images/focus-business.webp",
+};
 const loop = [
   ["Watch", "A short demonstration shows the materials, steps and care practices."],
   ["Try", "Learners practise the skill at school or at home."],
@@ -136,9 +144,17 @@ export default function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="What learners practise" title="Five focus areas" body="Essential agricultural skills, from the soil to the market." /><LinkPill href="/student/lessons">See the lessons</LinkPill></div>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {STRANDS.map((s) => { const Icon = STRAND_ICONS[s.id]; return (
-            <article key={s.id} className="rounded-3xl border border-border bg-surface p-5 shadow-sm">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl text-white" style={{ background: s.color }}><Icon size={21} aria-hidden /></span>
-              <h3 className="mt-4 font-bold leading-snug">{s.name}</h3><p className="mt-2 text-sm leading-6 text-muted">{s.blurb}</p>
+            <article key={s.id} className="group overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-card">
+              <div className="relative aspect-[4/3] overflow-hidden bg-leaf/10">
+                <Image src={focusImages[s.id]} alt={`${s.name} in a Kenyan learning garden`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" aria-hidden="true" />
+                <span className="absolute bottom-3 left-3 grid h-10 w-10 place-items-center rounded-2xl border border-white/30 text-white shadow-md backdrop-blur-sm" style={{ background: `${s.color}dd` }}>
+                  <Icon size={20} aria-hidden />
+                </span>
+              </div>
+              <div className="p-4 sm:p-5">
+                <h3 className="font-bold leading-snug">{s.name}</h3><p className="mt-2 text-sm leading-6 text-muted">{s.blurb}</p>
+              </div>
             </article>); })}
         </div>
       </Section>
