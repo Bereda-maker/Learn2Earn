@@ -65,6 +65,56 @@ export default function Home() {
         <HeroFieldTransition />
       </section>
 
+      <Section tint seamless className="py-10 sm:py-16">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0b4b25] via-[#073a1c] to-[#052a15] px-5 py-8 text-white shadow-xl ring-1 ring-primary/20 sm:px-9 sm:py-10 lg:px-12 lg:py-12">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full border-[42px] border-white/[0.06]" />
+          <div className="relative z-10 grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent shadow-sm backdrop-blur-sm">
+                <Leaf className="h-4 w-4" aria-hidden="true" /> Welcome to Learn2Earn
+              </span>
+              <h2 className="mt-5 max-w-lg text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[2.7rem]">
+                Learning that grows <span className="font-serif italic text-accent">beyond</span> the classroom.
+              </h2>
+              <p className="mt-4 max-w-lg text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
+                Watch a skill come to life, try it in the garden, and share what you grow. Learners, teachers, and families build confidence together—one practical step at a time.
+              </p>
+              <Link href="/how-it-works" className="group mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-[#241600] shadow-md transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#073a1c]">
+                See how it works <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <div className="mt-7 flex flex-wrap gap-2" aria-label="The learning journey: watch, try, grow">
+                {["Watch", "Try", "Grow"].map((step, index) => (
+                  <span key={step} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-2 text-sm font-semibold text-white/90">
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-white/15 text-[10px] font-extrabold text-accent">{index + 1}</span>{step}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="relative">
+              <div aria-hidden="true" className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-white/10" />
+              <div className="relative overflow-hidden rounded-[1.5rem] border border-white/20 bg-black shadow-2xl ring-4 ring-white/[0.06]">
+                <video
+                  className="aspect-video w-full object-cover"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster="/images/gap-teachers.webp"
+                  aria-label="A welcome reel showing learners and their teacher exploring agriculture in a Kenyan school garden"
+                >
+                  <source src="/videos/learn2earn-welcome.mp4" type="video/mp4" />
+                  Your browser does not support the video element.
+                </video>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-white/70">
+                <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-accent" /> A glimpse into practical learning</span>
+                <span>Kenya · Grades 7–9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+      <SectionTransition from="tint" to="base" style="rolling" />
+
       <Section>
         <SectionTitle eyebrow="The gap" title="Theory is taught. Practice is hard to reach." body="Agriculture matters to Kenya's economy, yet learners need far more than textbook knowledge to develop real competencies." />
         <div className="mt-7 grid gap-4 md:grid-cols-3">
