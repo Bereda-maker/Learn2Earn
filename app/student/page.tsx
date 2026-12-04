@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Award, BookOpen, CalendarDays, Flame, Megaphone, MessageSquare, Star } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarDays, Flame, Megaphone, MessageSquare, Sprout, Star } from "lucide-react";
 import { Badge, Card, EmptyState, LevelBadge, PageHeader, Progress, Stat, ago, fmtDate, toneForPercent } from "../../components/ui";
 import { STRAND_ICONS } from "../../components/icons";
 import { useStore } from "../../lib/store";
@@ -23,10 +23,19 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <PageHeader title={`Hello, ${user.name.split(" ")[0]}!`} sub={`Grade ${user.grade} · ${user.school ?? "Learn2Earn"} · ${user.plan === "FREE" ? "Free plan" : "Full access"}`} />
+      <PageHeader title={`Welcome back, ${user.name.split(" ")[0]}`} sub={`${user.grade ? `Grade ${user.grade}` : "Learner account"} · ${user.school ?? "Learn2Earn"} · ${user.plan === "FREE" ? "Free plan" : "Full access"}`} />
       {notices.map((n) => (
         <div key={n.id} className="mb-4 flex gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /><p><strong>{n.title}.</strong> {n.body}</p></div>
       ))}
+      <Card className="mb-5 overflow-hidden border-primary/20 bg-[linear-gradient(115deg,color-mix(in_srgb,var(--primary)_8%,var(--surface)),var(--surface)_72%)]">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-bg"><Sprout size={23} aria-hidden /></span>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-secondary">A little progress, every day</p><h2 className="mt-1 font-editorial text-xl font-semibold sm:text-2xl">{next ? "Your next learning step" : "Keep your learning growing"}</h2><p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">{next ? `${next.title} · ${strandName(next.strand)} · about ${next.minutes} minutes` : "Explore your lessons and choose a focus area to get started."}</p></div>
+          </div>
+          <Link href={next ? `/student/lessons/${next.id}` : "/student/lessons"} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-primary-light sm:self-center">{next ? "Continue learning" : "Browse lessons"}<ArrowRight size={16} aria-hidden /></Link>
+        </div>
+      </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Points" value={totalPoints(state, user.id)} icon={<Star size={18} />} />
         <Stat label="Day streak" value={streak(state, user.id)} hint="Days in a row" icon={<Flame size={18} />} />
@@ -36,14 +45,6 @@ export default function StudentDashboard() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
         <div className="space-y-5">
-          {next && (
-            <Card className="border-primary/30 bg-primary/5">
-              <p className="text-xs font-bold uppercase tracking-widest text-accent">Your next step</p>
-              <h2 className="mt-1 text-lg font-bold">{next.title}</h2>
-              <p className="mt-1 text-sm text-muted">{best.has(next.id) ? "Retake this assessment to strengthen your understanding." : `${strandName(next.strand)} · Grade ${next.grade} · ${next.minutes} min`}</p>
-              <Link href={`/student/lessons/${next.id}`} className="group mt-3 inline-flex items-center gap-2 text-sm font-bold text-primary">{best.has(next.id) ? "Review lesson" : "Start lesson"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
-            </Card>
-          )}
           <Card>
             <h2 className="mb-4 font-bold">My competency by focus area</h2>
             <div className="space-y-4">

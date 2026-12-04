@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Award, Flame, Home as HomeIcon, Star } from "lucide-react";
+import { Award, Flame, Home as HomeIcon, ShieldCheck, Star } from "lucide-react";
 import { Badge, Card, EmptyState, LevelBadge, PageHeader, Progress, Stat, ago, toneForPercent } from "../../components/ui";
 import { useStore } from "../../lib/store";
 import { AT_HOME, activeInLast, bestAttemptsByLesson, effectiveLevel, strandProgress, streak, totalPoints, userById } from "../../lib/derive";
@@ -24,8 +24,11 @@ export default function ParentOverview() {
   return (
     <>
       <PageHeader title="Parent overview" sub={`Following ${child.name} · Grade ${child.grade} · ${child.school ?? ""}${teacher ? ` · Teacher: ${teacher.name}` : ""}`} />
-      {kids.length > 1 && <div className="mb-4 flex gap-2">{kids.map((k) => <button key={k.id} onClick={() => setSel(k.id)} className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${k.id === child.id ? "border-primary bg-primary text-bg" : "border-border"}`}>{k.name}</button>)}</div>}
+      {kids.length > 1 && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Choose a learner">{kids.map((k) => <button key={k.id} type="button" aria-pressed={k.id === child.id} onClick={() => setSel(k.id)} className={`min-h-10 rounded-xl border px-4 text-sm font-semibold transition ${k.id === child.id ? "border-primary bg-primary text-bg" : "border-border bg-surface text-muted hover:border-primary/40 hover:text-text"}`}>{k.name}</button>)}</div>}
       {notices.map((n) => <div key={n.id} className="mb-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>{n.title}.</strong> {n.body}</div>)}
+      <Card className="mb-5 border-primary/15 bg-primary/[.035]">
+        <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><ShieldCheck size={19} aria-hidden /></span><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-secondary">Learner progress</p><h2 className="mt-0.5 font-editorial text-xl font-semibold">A clear view of {child.name.split(" ")[0]}’s learning</h2><p className="mt-1 text-sm leading-relaxed text-muted">Updates shown here are for the learner account linked to your profile.{teacher ? ` Your school contact is ${teacher.name}.` : ""}</p></div></div>
+      </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Active days (14d)" value={activeInLast(state, child.id, 14)} icon={<Flame size={18} />} hint={`Streak: ${streak(state, child.id)}`} />
         <Stat label="Lessons assessed" value={best.length} />

@@ -8,7 +8,7 @@ import { LEVELS } from "../lib/scoring";
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cx("min-w-0 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5", className)}>{children}</div>;
+  return <div className={cx("min-w-0 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5", className)}>{children}</div>;
 }
 
 type BtnProps = { href?: string; variant?: "primary" | "secondary" | "ghost" | "danger" | "accent"; loading?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>;
@@ -50,10 +50,11 @@ export const toneForPercent = (v: number | null) => (v == null ? "primary" : v <
 
 export function PageHeader({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-5">
       <div className="min-w-0">
-        <h1 className="text-balance text-[clamp(1.4rem,3vw,1.9rem)] font-bold leading-tight tracking-tight">{title}</h1>
-        {sub && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{sub}</p>}
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[.18em] text-secondary">Learn2Earn workspace</p>
+        <h1 className="text-balance text-[clamp(1.75rem,3.2vw,2.45rem)] font-semibold leading-[1.08] tracking-tight">{title}</h1>
+        {sub && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{sub}</p>}
       </div>
       {action}
     </div>
@@ -62,21 +63,21 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: string
 
 export function Stat({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode }) {
   return (
-    <Card>
+    <Card className="relative overflow-hidden">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-        {icon && <span className="text-primary" aria-hidden>{icon}</span>}
+        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-muted">{label}</p>
+        {icon && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary" aria-hidden>{icon}</span>}
       </div>
-      <p className="mt-2 text-2xl font-extrabold tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      <p className="mt-2 text-[1.8rem] font-semibold leading-none tabular-nums tracking-tight">{value}</p>
+      {hint && <p className="mt-2 text-xs leading-relaxed text-muted">{hint}</p>}
     </Card>
   );
 }
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-dashed border-border p-8 text-center">
-      <p className="font-semibold">{title}</p>
+    <div className="rounded-2xl border border-dashed border-border bg-bg/60 p-8 text-center">
+      <p className="font-editorial text-lg font-semibold">{title}</p>
       {body && <p className="mt-1 text-sm text-muted">{body}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>

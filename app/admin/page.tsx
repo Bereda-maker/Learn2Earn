@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, Users, Wallet } from "lucide-react";
 import { Card, PageHeader, Stat, Progress } from "../../components/ui";
 import { useStore } from "../../lib/store";
 import { activeInLast } from "../../lib/derive";
@@ -17,6 +17,9 @@ export default function AdminOverview() {
   return (
     <>
       <PageHeader title="Platform overview" sub="Accounts, content and learner engagement at a glance." />
+      <Card className="mb-5 border-primary/20 bg-[linear-gradient(115deg,color-mix(in_srgb,var(--primary)_8%,var(--surface)),var(--surface)_72%)]">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-secondary">Operations desk</p><h2 className="mt-1 font-editorial text-xl font-semibold">Keep the learning platform moving</h2><p className="mt-1 text-sm text-muted">Manage access, curriculum, communications, and platform settings from one workspace.</p></div><Link href="/admin/users" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-primary-light sm:self-center">Manage users<ArrowRight size={16} aria-hidden /></Link></div>
+      </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Users" value={state.users.length} hint={`${students.length} learners · ${schools} schools`} icon={<Users size={18} />} />
         <Stat label="Active learners (7d)" value={`${active}/${students.length}`} />

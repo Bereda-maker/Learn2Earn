@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { AlertTriangle, ClipboardCheck, TrendingUp, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, ClipboardCheck, TrendingUp, Users } from "lucide-react";
 import { Card, EmptyState, PageHeader, Stat, Badge, Progress, toneForPercent, ago } from "../../components/ui";
 import { useStore } from "../../lib/store";
 import { activeInLast, lastActive, strandProgress, supportFlag, teacherLearners } from "../../lib/derive";
@@ -14,6 +14,7 @@ export default function TeacherOverview() {
   const ids = new Set(learners.map((l) => l.id));
   const pendingUploads = state.uploads.filter((u) => ids.has(u.userId) && u.status === "PENDING").length;
   const pendingScen = pendingAttemptReviews(state, ids).length;
+  const pendingTotal = pendingUploads + pendingScen;
   const active = learners.filter((l) => activeInLast(state, l.id, 7) > 0).length;
   const flagged = learners.map((l) => ({ l, f: supportFlag(state, l) })).filter((x) => x.f.needsSupport);
   const classAvg = STRANDS.map((s) => {
@@ -23,6 +24,9 @@ export default function TeacherOverview() {
   return (
     <>
       <PageHeader title="Class overview" sub={`${user.school ?? ""} · ${learners.length} learners`} />
+      <Card className="mb-5 border-primary/15 bg-primary/[.035]">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-secondary">Teaching workspace</p><h2 className="mt-1 font-editorial text-xl font-semibold">{pendingTotal ? `${pendingTotal} item${pendingTotal === 1 ? "" : "s"} ready for your review` : "Your class at a glance"}</h2><p className="mt-1 text-sm text-muted">{pendingTotal ? `${pendingUploads} practical submission${pendingUploads === 1 ? "" : "s"} and ${pendingScen} written response${pendingScen === 1 ? "" : "s"} are waiting.` : "Review learner progress and open your class workspace."}</p></div><Link href={pendingTotal ? "/teacher/reviews" : "/teacher/learners"} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-primary-light sm:self-center">{pendingTotal ? "Open review queue" : "View learners"}<ArrowRight size={16} aria-hidden /></Link></div>
+      </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Learners" value={learners.length} icon={<Users size={18} />} />
         <Stat label="Active this week" value={`${active}/${learners.length}`} icon={<TrendingUp size={18} />} />
