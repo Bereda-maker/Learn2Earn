@@ -21,8 +21,8 @@ export default {
         error: "var(--error)",
         info: "var(--info)",
       },
-      borderRadius: { card: "1rem" },
-      boxShadow: { card: "0 1px 2px rgba(8,65,20,.06), 0 4px 16px rgba(8,65,20,.07)" },
+      borderRadius: { card: "1.125rem" },
+      boxShadow: { card: "0 1px 2px rgba(23,63,50,.035), 0 6px 22px rgba(23,63,50,.045)" },
     },
   },
 } satisfies Config;
