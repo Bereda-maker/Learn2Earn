@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-  BookOpen, Camera, ClipboardCheck, FileQuestion, Gift, LayoutDashboard, LogOut, Megaphone, MessageSquare,
-  ShieldCheck, TrendingUp, Trophy, Users, Wallet, CalendarDays, type LucideIcon,
+  ArrowUpRight, BookOpen, Camera, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, FileQuestion, Gift,
+  Home as HomeIcon, LayoutDashboard, LogOut, Megaphone, MessageSquare, ShieldCheck, TrendingUp, Trophy, Users,
+  Wallet, type LucideIcon,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./Controls";
@@ -52,6 +53,7 @@ export function AppShell({ role, children }: { role: Role; children: React.React
   const { state, ready, user, logout } = useStore();
   const path = usePathname();
   const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
   const allowed = ready && user?.role === role;
 
   useEffect(() => { if (ready && (!user || user.role !== role)) router.replace("/login"); }, [ready, user, role, router]);
@@ -67,55 +69,79 @@ export function AppShell({ role, children }: { role: Role; children: React.React
   const currentLabel = items.find((item) => isActive(item.href))?.label ?? ROLE_LABEL[role];
 
   return (
-    <div className="min-h-dvh min-w-0 overflow-x-clip">
-      <div className="sticky top-0 z-30">
-        <header className="flex min-h-[68px] items-center gap-3 border-b border-border/80 bg-bg/95 px-3 backdrop-blur sm:px-5 md:px-8">
-          <Logo href={items[0]!.href} subtitle={ROLE_LABEL[role]} />
-          <div className="ml-2 hidden min-w-0 border-l border-border pl-4 md:block">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-muted">{ROLE_LABEL[role]} workspace</p>
-            <p className="mt-0.5 truncate text-sm font-semibold">{currentLabel}</p>
+    <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip md:flex-row">
+      <aside aria-label={`${ROLE_LABEL[role]} sidebar`} className={cx("hidden shrink-0 border-r border-border/90 bg-surface px-3 py-4 transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-dvh md:flex-col", collapsed ? "md:w-[76px]" : "md:w-[272px]")}>
+        <div className={cx("mb-7 flex min-h-12 items-center", collapsed ? "justify-center" : "justify-between gap-2")}>
+          {!collapsed && <Logo href="/" subtitle="Control centre" />}
+          <button type="button" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-bg hover:text-text", collapsed && "mx-auto")}>
+            {collapsed ? <ChevronRight size={18} aria-hidden /> : <ChevronLeft size={18} aria-hidden />}
+          </button>
+        </div>
+
+        <div className={cx("mb-2 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-muted", collapsed && "sr-only")}>Workspace</div>
+        <nav aria-label={`${ROLE_LABEL[role]} navigation`} className="min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto pr-1">
+          {items.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined}
+              className={cx("relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors", collapsed && "justify-center px-0", isActive(href) ? "bg-primary text-bg shadow-sm" : "text-muted hover:bg-primary/10 hover:text-text")}>
+              <Icon size={18} aria-hidden className="shrink-0" />
+              <span className={cx("min-w-0 flex-1 truncate", collapsed && "sr-only")}>{label}</span>
+              {href === "/teacher/reviews" && pending > 0 && (collapsed
+                ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent" aria-label={`${pending} waiting`} title={`${pending} waiting`} />
+                : <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-4 border-t border-border pt-3">
+          <Link href="/" aria-current={path === "/" ? "page" : undefined} title="View public site" aria-label="View public site"
+            className={cx("mb-1 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted transition hover:bg-primary/10 hover:text-text", collapsed && "justify-center px-0")}>
+            <ArrowUpRight size={18} aria-hidden className="shrink-0" />
+            <span className={cx("truncate", collapsed && "sr-only")}>View public site</span>
+          </Link>
+          <button type="button" onClick={signOut} title="Sign out" aria-label="Sign out" className={cx("flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted transition hover:bg-error/10 hover:text-error", collapsed && "justify-center px-0")}>
+            <LogOut size={18} aria-hidden className="shrink-0" />
+            <span className={cx("truncate", collapsed && "sr-only")}>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex min-h-[68px] items-center justify-between gap-3 border-b border-border/80 bg-bg/95 px-3 backdrop-blur sm:px-5 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="md:hidden"><Logo href="/" subtitle="Public home" /></div>
+            <div className="hidden min-w-0 md:block"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-muted">{ROLE_LABEL[role]} workspace</p><p className="mt-0.5 truncate text-sm font-semibold">{currentLabel}</p></div>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="hidden truncate text-right text-sm font-medium sm:block lg:max-w-48">{user.name}</span>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <span className="hidden max-w-48 truncate text-right text-sm font-medium sm:block">{user.name}</span>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-surface text-xs font-bold text-primary" title={user.name} aria-label={user.name}>{initials}</span>
             <ThemeToggle variant="header" />
-            <button type="button" onClick={signOut} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-error/10 hover:text-error" aria-label="Log out"><LogOut size={18} aria-hidden /></button>
+            <button type="button" onClick={signOut} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-error/10 hover:text-error md:hidden" aria-label="Sign out"><LogOut size={18} aria-hidden /></button>
           </div>
         </header>
 
-        <div className="hidden border-b border-border bg-surface md:block">
+        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-8 pt-5 sm:px-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
+
+        <div className="mt-auto border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
           <div className="nav-scroll overflow-x-auto overscroll-x-contain">
-            <nav aria-label={`${ROLE_LABEL[role]} primary navigation`} className="flex min-w-max items-center gap-1 px-4 py-2 md:px-8">
+            <nav aria-label="Learn2Earn and dashboard navigation" className="flex min-w-full w-max items-stretch justify-start">
+              <Link href="/" aria-current={path === "/" ? "page" : undefined} title="Learn2Earn public homepage"
+                className={cx("relative flex min-h-16 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 px-2 text-[10px] font-medium", path === "/" ? "text-primary" : "text-muted")}>
+                {path === "/" && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent" aria-hidden />}
+                <HomeIcon size={19} aria-hidden /><span className="whitespace-nowrap">Home</span>
+              </Link>
               {items.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
-                  className={cx("flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors", isActive(href) ? "bg-primary text-bg shadow-sm" : "text-muted hover:bg-primary/10 hover:text-text")}>
-                  <Icon size={17} aria-hidden />
-                  <span className="whitespace-nowrap">{label}</span>
-                  {href === "/teacher/reviews" && pending > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>}
+                <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} title={label}
+                  className={cx("relative flex min-h-16 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 px-2 text-[10px] font-medium", isActive(href) ? "text-primary" : "text-muted")}>
+                  {isActive(href) && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent" aria-hidden />}
+                  <Icon size={19} aria-hidden />
+                  <span className="max-w-[110px] truncate whitespace-nowrap">{label}</span>
+                  {href === "/teacher/reviews" && pending > 0 && <span className="absolute right-2 top-2 min-w-4 rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>}
                 </Link>
               ))}
             </nav>
           </div>
         </div>
       </div>
-
-      <main id="main-content" className="mx-auto max-w-[1440px] px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
-
-      <nav aria-label={`${ROLE_LABEL[role]} primary navigation`} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
-        <div className="nav-scroll overflow-x-auto overscroll-x-contain">
-          <div className="flex min-w-full w-max items-stretch justify-start">
-            {items.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
-                className={cx("relative flex min-h-16 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 px-2 text-[10px] font-medium", isActive(href) ? "text-primary" : "text-muted")}>
-                {isActive(href) && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent" aria-hidden />}
-                <Icon size={19} aria-hidden />
-                <span className="max-w-[110px] truncate whitespace-nowrap">{label}</span>
-                {href === "/teacher/reviews" && pending > 0 && <span className="absolute right-2 top-2 min-w-4 rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-[#2a1800]" aria-label={`${pending} waiting`}>{pending}</span>}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </nav>
     </div>
   );
 }
